@@ -40,6 +40,11 @@ MariaDB 11, iron-session (cookie `taches_session`, 30 jours), bcryptjs, Vitest.
 - **Canvas maison** au lieu de React Flow + ELK prévus au cahier des charges : les sous-tâches sont dessinées
   à l'intérieur du parent, réduites, avec zoom sémantique, ce que React Flow gère mal (nœuds imbriqués à
   taille fixe). Le placement par zones/étagères est simple et testé (`layout.ts`).
+- **Deux modes de connexion** (`AUTH_MODE`, voir `src/lib/auth/sso.ts`) : `password` (défaut, mot de passe
+  local + iron-session) ou `sso` (prod depuis le 2026-12-03) : nginx interroge Authelia
+  (`auth.rivierenathan.fr`) et transmet l'utilisateur dans `Remote-User` ; sans cet en-tête tout est refusé
+  (401). `SSO_ALLOWED_USERS` (liste séparée par des virgules) restreint les comptes admis. Déconnexion =
+  page de déconnexion Authelia. Ne jamais publier le port de l'app ailleurs que sur 127.0.0.1.
 - **`AUTH_PASSWORD_HASH_B64`** : hash bcrypt encodé en base64, pour éviter que Docker Compose interprète
   les `$` du hash. Générer avec `npm run hash-password`.
 - **Piège du lockfile** : `esbuild` est en devDependency explicite, sinon `npm ci` échoue dans l'image Linux

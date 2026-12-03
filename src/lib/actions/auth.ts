@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearLoginAttempts, isLoginLocked, recordFailedLogin, throttleKey } from "@/lib/auth/login-throttle";
 import { getSession } from "@/lib/auth/session";
+import { authMode, ssoLogoutUrl } from "@/lib/auth/sso";
 
 /**
  * Hash bcrypt du mot de passe, encodé en base64 dans AUTH_PASSWORD_HASH_B64 (généré par
@@ -18,6 +19,8 @@ function passwordHash(): string | null {
 }
 
 export async function login(formData: FormData) {
+  // En SSO, le mot de passe local est désactivé (la page /login redirige déjà vers /).
+  if (authMode() === "sso") redirect("/");
   const password = String(formData.get("password") ?? "");
   // nginx écrase toujours X-Real-IP avec l'IP réelle : non falsifiable par le client.
   const key = throttleKey((await headers()).get("x-real-ip"));
@@ -43,6 +46,8 @@ export async function login(formData: FormData) {
 }
 
 export async function logout() {
+  // En SSO, la déconnexion se fait sur Authelia (ferme la session de toutes les apps).
+  if (authMode() === "sso") redirect(ssoLogoutUrl());
   const session = await getSession();
   session.destroy();
   redirect("/login");

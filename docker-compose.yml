@@ -28,6 +28,9 @@ services:
       DATABASE_URL: mysql://${MARIADB_USER:-taches}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE:-taches}
       SESSION_SECRET: ${SESSION_SECRET}
       AUTH_PASSWORD_HASH_B64: ${AUTH_PASSWORD_HASH_B64}
+      # "sso" : connexion par Authelia (en-tête Remote-User posé par nginx), sinon mot de passe local.
+      AUTH_MODE: ${AUTH_MODE:-password}
+      SSO_ALLOWED_USERS: ${SSO_ALLOWED_USERS:-}
     ports:
       - "127.0.0.1:${APP_HOST_PORT:-4800}:3000"
 
