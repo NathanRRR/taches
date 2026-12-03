@@ -1,0 +1,16 @@
+/node_modules
+/.next/
+/out/
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+
+# Secrets
+.env*
+!.env.example
+
+# Sauvegardes de la base (backup-daily.sh, sur le VPS)
+/backups
+/backup.log

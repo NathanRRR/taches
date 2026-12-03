@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-taches}
+      MARIADB_USER: ${MARIADB_USER:-taches}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    # Publié sur 127.0.0.1 uniquement, pour `npm run dev` et les migrations depuis l'hôte.
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-3312}:3306"
+    volumes:
+      - taches_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://${MARIADB_USER:-taches}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE:-taches}
+      SESSION_SECRET: ${SESSION_SECRET}
+      AUTH_PASSWORD_HASH_B64: ${AUTH_PASSWORD_HASH_B64}
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-4800}:3000"
+
+volumes:
+  taches_db_data:

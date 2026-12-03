@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f4f1ec;
+  --color-surface: #ffffff;
+  --color-ink: #1f1a14;
+  --color-ink-soft: #5c544a;
+  --color-ink-faint: #958b7e;
+  --color-line: #e2dbd1;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+/* Trame de points du schéma : sa taille et son décalage suivent le zoom (voir Canvas.tsx). */
+.canvas-grid {
+  background-image: radial-gradient(circle, #d6cec2 1px, transparent 1.2px);
+}
