@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "hash-password": "node scripts/hash-password.mjs"
+    "hash-password": "node scripts/hash-password.mjs",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -27,7 +28,6 @@
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
@@ -35,6 +35,7 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript7": "npm:typescript@^7.0.2",
     "vitest": "^4.1.12"
   }
 }
