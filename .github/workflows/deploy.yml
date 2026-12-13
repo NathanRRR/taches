@@ -23,18 +23,35 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      # La clé `deploy_taches` est restreinte côté VPS (authorized_keys, command=) au seul script
-      # /opt/deploy-taches.sh : la commande envoyée ici est ignorée.
+      # Clé restreinte côté VPS (authorized_keys, command=) au seul script de déploiement de ce dépôt.
+      # Le réseau GitHub -> Hostinger perd parfois la connexion (« dial tcp …:22: i/o timeout ») :
+      # on réessaie uniquement dans ce cas (ssh renvoie 255), jamais si le déploiement lui-même échoue.
       - name: Déclencher le déploiement sur le VPS
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: echo "deploying taches"
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Clé publique du VPS (empreinte SHA256:qeY7KC0f1nURl6WYiVjG/l4UeFy70UeSD4kswkltX0c)
+          echo "vps-rivierenathan ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqysGoEKzu4s/c+hiiJa3t6KY95hTqgM1QV0UapQUkb" > ~/.ssh/known_hosts
+          for attempt in 1 2 3 4 5; do
+            code=0
+            ssh -i ~/.ssh/deploy_key -o HostKeyAlias=vps-rivierenathan -o StrictHostKeyChecking=yes \
+              -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+              "$VPS_USER@$VPS_HOST" deploy || code=$?
+            if [ "$code" -eq 0 ]; then exit 0; fi
+            if [ "$code" -ne 255 ]; then echo "::error::Le déploiement a échoué sur le VPS (code $code)"; exit "$code"; fi
+            echo "::warning::Connexion SSH impossible (essai $attempt/5)"
+            [ "$attempt" -lt 5 ] && sleep $((attempt * 15))
+          done
+          echo "::error::Connexion SSH impossible après 5 essais"
+          exit 255
 
-      # « Vert » ci-dessus dès que SSH a répondu, même si le build ou une migration a échoué
-      # (l'ancien conteneur répond alors toujours). On exige que la prod serve ce commit.
+      # L'étape ci-dessus échoue si deploy.sh échoue, mais un build ou une migration ratés peuvent
+      # laisser l'ancien conteneur répondre : on exige en plus que la prod serve ce commit.
       - name: Vérifier que la prod sert ce commit en bonne santé
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
