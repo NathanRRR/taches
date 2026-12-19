@@ -27,5 +27,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // api/health : vérification après déploiement, appelée sans session.
   // api/mcp : serveur MCP, protégé par son propre jeton (voir app/api/mcp/route.ts), hors SSO ; chemin exact seulement.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health|api/mcp$).*)"],
+  // .well-known/oauth-protected-resource : métadonnées OAuth publiques du serveur MCP (RFC 9728).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health|api/mcp$|.well-known/oauth-protected-resource).*)"],
 };

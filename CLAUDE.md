@@ -61,6 +61,10 @@ MariaDB 11, iron-session (cookie `taches_session`, 30 jours), bcryptjs, Vitest.
   la laisse passer sans Authelia : c'est le jeton seul qui protège. Changer de jeton = nouvelle empreinte
   dans le `.env` du VPS + `docker compose up -d app`, puis mettre à jour le client
   (`claude mcp add --transport http taches https://taches.rivierenathan.fr/api/mcp --header "Authorization: Bearer …"`).
+  Pour claude.ai (web, mobile), l'app accepte aussi un jeton d'accès OAuth : Authelia est le serveur
+  d'autorisation (client `claude-taches`, jetons JWT RS256), l'app vérifie signature, émetteur, audience
+  (= `MCP_RESOURCE_URL`) et client (`lib/mcp/oauth.ts`). Claude trouve Authelia via
+  `/.well-known/oauth-protected-resource` (public, en bypass Authelia comme `/api/mcp`).
 - `scripts/seed-demo.mjs` remplace toute la base par des données de démo et refuse une base non locale.
 
 ## Commandes

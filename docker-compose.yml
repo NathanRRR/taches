@@ -33,6 +33,10 @@ services:
       SSO_ALLOWED_USERS: ${SSO_ALLOWED_USERS:-}
       # Empreinte SHA-256 du jeton du serveur MCP (/api/mcp). Vide = MCP désactivé.
       MCP_TOKEN_SHA256: ${MCP_TOKEN_SHA256:-}
+      # OAuth du serveur MCP pour claude.ai (web, mobile) : les trois, sinon OAuth désactivé.
+      MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:-}
+      MCP_OAUTH_ISSUER: ${MCP_OAUTH_ISSUER:-}
+      MCP_OAUTH_CLIENT_ID: ${MCP_OAUTH_CLIENT_ID:-}
     ports:
       - "127.0.0.1:${APP_HOST_PORT:-4800}:3000"
 
