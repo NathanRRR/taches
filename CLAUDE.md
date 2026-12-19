@@ -20,8 +20,12 @@ MariaDB 11, iron-session (cookie `taches_session`, 30 jours), bcryptjs, Vitest.
   `computeModel`). Toute règle métier va ici, avec un test.
 - `src/lib/db/` : schéma Drizzle et pool mysql2 (`timezone: "Z"`). Migrations dans `db/migrations`
   (`npm run db:generate` puis `npm run db:migrate`).
-- `src/lib/actions/` : Server Actions. Chacune renvoie `{ ok: true, board }` ou `{ ok: false, error }` ;
-  le client (`src/components/useBoard.ts`) applique une mise à jour optimiste puis la réponse.
+- `src/lib/board/operations.ts` : écritures en base **sans contrôle d'accès**, partagées par les Server
+  Actions et le serveur MCP. Ne les appeler que depuis ces deux points d'entrée.
+- `src/lib/actions/` : Server Actions (`requireAuth` + une opération). Chacune renvoie `{ ok: true, board }`
+  ou `{ ok: false, error }` ; le client (`src/components/useBoard.ts`) applique une mise à jour optimiste
+  puis la réponse.
+- `src/lib/mcp/` + `src/app/api/mcp/route.ts` : serveur MCP pour Claude (voir plus bas).
 - `src/components/` : `Canvas` (schéma desktop), `ListView` (mobile + ajout rapide), `TaskPanel`,
   `ArchiveView`, `App`.
 
@@ -49,6 +53,14 @@ MariaDB 11, iron-session (cookie `taches_session`, 30 jours), bcryptjs, Vitest.
   les `$` du hash. Générer avec `npm run hash-password`.
 - **Piège du lockfile** : `esbuild` est en devDependency explicite, sinon `npm ci` échoue dans l'image Linux
   (« Missing: esbuild from lock file »). Vérifier avec `npx npm@10 ci --dry-run --os=linux --cpu=x64`.
+- **Serveur MCP** (`POST /api/mcp`, depuis le 2026-12-19) : Claude lit et modifie les tâches (outils
+  `list_tasks`, `get_task`, `list_categories`, `create_task`, `update_task`, `complete_task`, `archive_task`,
+  `link_tasks` ; pas de suppression). JSON-RPC écrit à la main (`lib/mcp/protocol.ts`, transport Streamable
+  HTTP sans état ni SSE) plutôt que le SDK officiel et ses dépendances. Accès par jeton porteur : le `.env`
+  ne contient que son empreinte `MCP_TOKEN_SHA256` (vide = 503). La route est exclue de `proxy.ts` et nginx
+  la laisse passer sans Authelia : c'est le jeton seul qui protège. Changer de jeton = nouvelle empreinte
+  dans le `.env` du VPS + `docker compose up -d app`, puis mettre à jour le client
+  (`claude mcp add --transport http taches https://taches.rivierenathan.fr/api/mcp --header "Authorization: Bearer …"`).
 - `scripts/seed-demo.mjs` remplace toute la base par des données de démo et refuse une base non locale.
 
 ## Commandes

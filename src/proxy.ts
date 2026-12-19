@@ -26,5 +26,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // api/health : vérification après déploiement, appelée sans session.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health).*)"],
+  // api/mcp : serveur MCP, protégé par son propre jeton (voir app/api/mcp/route.ts), hors SSO.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/health|api/mcp).*)"],
 };

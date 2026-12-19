@@ -31,6 +31,8 @@ services:
       # "sso" : connexion par Authelia (en-tête Remote-User posé par nginx), sinon mot de passe local.
       AUTH_MODE: ${AUTH_MODE:-password}
       SSO_ALLOWED_USERS: ${SSO_ALLOWED_USERS:-}
+      # Empreinte SHA-256 du jeton du serveur MCP (/api/mcp). Vide = MCP désactivé.
+      MCP_TOKEN_SHA256: ${MCP_TOKEN_SHA256:-}
     ports:
       - "127.0.0.1:${APP_HOST_PORT:-4800}:3000"
 
