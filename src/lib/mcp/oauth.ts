@@ -8,7 +8,7 @@ import { createPublicKey, verify, type JsonWebKeyInput } from "node:crypto";
 //   MCP_RESOURCE_URL     URL publique de /api/mcp, ex. https://taches.rivierenathan.fr/api/mcp
 //   MCP_OAUTH_ISSUER     ex. https://auth.rivierenathan.fr
 //   MCP_OAUTH_CLIENT_ID  client Authelia dédié, ex. claude-taches
-// Fichier identique dans `taches` (src/lib/mcp) et `candidatures` (src/server/mcp).
+// Fichier identique dans `taches` (src/lib/mcp), `candidatures` (src/server/mcp) et `drive-mcp` (src).
 
 export interface OAuthConfig {
   resource: string;
